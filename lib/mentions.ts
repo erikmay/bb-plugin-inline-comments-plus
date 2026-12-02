@@ -1,22 +1,21 @@
 import type { ComposerMention, PluginComposerApi } from "@get-bb/plugin-sdk/app";
 import { MENTION_PROVIDER } from "./mention-provider";
 
-declare const __BB_PLUGIN_ID__: string | undefined;
-const PLUGIN_ID = typeof __BB_PLUGIN_ID__ === "string" ? __BB_PLUGIN_ID__ : undefined;
-
 type PluginMention = Extract<ComposerMention, { kind: "plugin" }>;
 
-export function isCommentMention(mention: ComposerMention): mention is PluginMention {
-  return (
-    mention.kind === "plugin" &&
-    mention.provider === MENTION_PROVIDER &&
-    (PLUGIN_ID === undefined || mention.pluginId === PLUGIN_ID)
-  );
+/**
+ * `pluginId` is the id this plugin runs under (`experimental_usePluginId()`),
+ * which tells its pills from those of the original Inline Comments. The
+ * runtime id, not the one built in, so pills still match when the plugin is
+ * installed under another id than its package name gives.
+ */
+export function isCommentMention(mention: ComposerMention, pluginId: string): mention is PluginMention {
+  return mention.kind === "plugin" && mention.provider === MENTION_PROVIDER && mention.pluginId === pluginId;
 }
 
 /** Comment ids whose pills are in the composer, in draft order. */
-export function attachedCommentIds(composer: PluginComposerApi): string[] {
-  return composer.draft.mentions.filter(isCommentMention).map((m) => m.id);
+export function attachedCommentIds(composer: PluginComposerApi, pluginId: string): string[] {
+  return composer.draft.mentions.filter((m) => isCommentMention(m, pluginId)).map((m) => m.id);
 }
 
 export function pillLabel(quote: string): string {
@@ -32,9 +31,9 @@ export function attachComment(composer: PluginComposerApi, id: string, quote: st
 }
 
 /** Removes the comment's pill and the space that followed it. */
-export function detachComment(composer: PluginComposerApi, id: string) {
+export function detachComment(composer: PluginComposerApi, pluginId: string, id: string) {
   composer.replace((current) => {
-    const target = current.mentions.find((m) => isCommentMention(m) && m.id === id);
+    const target = current.mentions.find((m) => isCommentMention(m, pluginId) && m.id === id);
     if (!target) return current;
     const end = current.text[target.to] === " " ? target.to + 1 : target.to;
     const removed = end - target.from;

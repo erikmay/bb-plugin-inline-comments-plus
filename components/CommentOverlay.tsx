@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
+  experimental_usePluginId,
   useBbNavigate,
   useComposers,
   useRealtime,
@@ -28,13 +29,14 @@ function threadComposer(composers: readonly PluginComposerApi[], threadId: strin
 export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
   const rpc = useRpc<typeof rpcContract>();
   const navigate = useBbNavigate();
+  const pluginId = experimental_usePluginId();
   const composers = useComposers();
   const request = useSyncExternalStore(editorStore.subscribe, editorStore.getSnapshot);
   const [comments, setComments] = useState<ReadonlyMap<string, Comment>>(new Map());
 
   const attachedIds = composers
     .filter((c) => c.scope.kind === "thread")
-    .flatMap(attachedCommentIds);
+    .flatMap((composer) => attachedCommentIds(composer, pluginId));
   const idsKey = attachedIds.join(",");
 
   const load = useCallback(() => {
@@ -170,6 +172,7 @@ function EditCard({
   anchorEl?: Element;
 }) {
   const rpc = useRpc<typeof rpcContract>();
+  const pluginId = experimental_usePluginId();
   const [busy, setBusy] = useState(false);
   const anchor = useCallback(() => {
     if (anchorEl?.isConnected) return anchorEl.getBoundingClientRect();
@@ -193,7 +196,7 @@ function EditCard({
       busy={busy}
       onCancel={() => editorStore.close()}
       onDelete={() => {
-        detachComment(composer, comment.id);
+        detachComment(composer, pluginId, comment.id);
         editorStore.close();
         void rpc.call("comment_delete", { id: comment.id }).catch(() => {});
       }}
