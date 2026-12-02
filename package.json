@@ -1,25 +1,34 @@
 {
-  "name": "bb-plugin-inline-comments",
-  "version": "0.1.4",
+  "name": "bb-plugin-inline-comments-plus",
+  "version": "0.2.0",
   "description": "Comment on passages of agent replies and send them with your next message.",
   "license": "WTFPL",
   "author": {
     "name": "Boros Máté",
     "url": "https://github.com/qwadrox"
   },
+  "contributors": [
+    {
+      "name": "Erik May",
+      "url": "https://github.com/erikmay"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/erikmay/bb-plugin-inline-comments.git"
+    "url": "git+https://github.com/erikmay/bb-plugin-inline-comments-plus.git"
   },
-  "homepage": "https://github.com/erikmay/bb-plugin-inline-comments#readme",
+  "homepage": "https://github.com/erikmay/bb-plugin-inline-comments-plus#readme",
   "bugs": {
-    "url": "https://github.com/erikmay/bb-plugin-inline-comments/issues"
+    "url": "https://github.com/erikmay/bb-plugin-inline-comments-plus/issues"
   },
   "keywords": [
-    "bb",
     "bb-plugin",
+    "bb",
     "comments",
     "annotations",
+    "quotes",
+    "highlights",
+    "feedback",
     "voice-input"
   ],
   "type": "module",
@@ -28,13 +37,21 @@
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
-    "name": "Inline Comments",
-    "description": "Select text in a reply, press c or choose Cite, and send any number of quoted comments together with your next message.",
+    "name": "Inline Comments Plus",
+    "description": "Quote exact passages of an agent reply, add a comment to each, and send them all with your next message.",
     "branding": {
       "icon": "MessageSquare"
     },
     "server": "./server.ts",
     "app": "./app.tsx"
+  },
+  "bbMarketplace": {
+    "category": "thread-content",
+    "screenshots": [
+      "./screenshots/add-comment.png",
+      "./screenshots/staged-comments.png",
+      "./screenshots/jump-to-passage.png"
+    ]
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.3.0",
