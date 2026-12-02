@@ -5,6 +5,7 @@ export type EditorRequest =
       mode: "create";
       threadId: string;
       messageId: string;
+      messageSeq: number | undefined;
       quote: string;
       range: Range | null;
       composer: PluginComposerApi;

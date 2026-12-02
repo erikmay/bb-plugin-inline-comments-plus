@@ -18,6 +18,7 @@ Requires BB 0.46 or later with Plugin SDK 0.6.37 or later. The fork uses the sam
 - On a phone the card opens as a sheet above the keyboard, repeats the quoted passage, and Return adds a line: tap **Add** to save.
 - The passage appears as a pill in the composer and stays highlighted in the transcript. Add as many as you like.
 - Click a highlighted passage, or its pill in the composer, to edit or delete the comment.
+- After sending, hover a pill in your message to read its comment, or click it to jump back to the passage it quotes, even in a long thread.
 - Write your overall feedback in the composer as usual. When you send, every pill goes with the message, and the agent receives each quoted passage with its comment.
 
 Deleting a pill from the composer removes that comment from the message.

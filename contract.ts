@@ -9,6 +9,8 @@ export const commentSchema = z.object({
   id: commentId,
   threadId: z.string().min(1).max(200),
   messageId: z.string().min(1).max(2000),
+  /** The cited message's link sequence, for jumping back to it; unset on older comments. */
+  messageSeq: z.number().int().nonnegative().optional(),
   quote: z.string().trim().min(1).max(20000),
   body: z.string().max(10000),
   createdAt: z.string(),
@@ -26,6 +28,7 @@ export const rpcContract = defineRpcContract({
       id: true,
       threadId: true,
       messageId: true,
+      messageSeq: true,
       quote: true,
       body: true,
     }),

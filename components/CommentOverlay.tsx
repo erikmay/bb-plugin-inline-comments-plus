@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
+  useBbNavigate,
   useComposers,
   useRealtime,
   useRpc,
@@ -26,6 +27,7 @@ function threadComposer(composers: readonly PluginComposerApi[], threadId: strin
  */
 export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
   const rpc = useRpc<typeof rpcContract>();
+  const navigate = useBbNavigate();
   const composers = useComposers();
   const request = useSyncExternalStore(editorStore.subscribe, editorStore.getSnapshot);
   const [comments, setComments] = useState<ReadonlyMap<string, Comment>>(new Map());
@@ -73,6 +75,18 @@ export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
     });
     return () => highlights.onClick(null);
   }, [comments]);
+
+  // A pill in a sent message jumps back to the passage it quotes.
+  useEffect(() => {
+    highlights.onSentPillClick((id) => {
+      rpc.call("comments_get", { ids: [id] }).then(({ comments: [comment] }) => {
+        if (comment?.messageSeq === undefined) return;
+        navigate.toThread(comment.threadId, { messageSeq: comment.messageSeq });
+        highlights.flash(comment.quote);
+      }, () => {});
+    });
+    return () => highlights.onSentPillClick(null);
+  }, [rpc, navigate]);
 
   let card = null;
   if (request?.mode === "create") {
@@ -127,6 +141,7 @@ function CreateCard({ request }: { request: Extract<EditorRequest, { mode: "crea
             id,
             threadId: request.threadId,
             messageId: request.messageId,
+            messageSeq: request.messageSeq,
             quote: request.quote,
             body,
           })

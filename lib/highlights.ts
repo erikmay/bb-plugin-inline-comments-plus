@@ -11,6 +11,8 @@ const BLOCK_TAGS = new Set(
   "ADDRESS BLOCKQUOTE DD DIV DL DT FIGCAPTION FIGURE H1 H2 H3 H4 H5 H6 LI P PRE TD TH".split(" "),
 );
 
+const FLASH_MS = 2500;
+
 type Boundary = { node: Text; offset: number };
 type IndexedCharacter = { value: string; start: Boundary; end: Boundary };
 export type HighlightedComment = { id: string; quote: string };
@@ -119,8 +121,11 @@ let hoveredId: string | null = null;
 let queued = false;
 let painted: { name: string; range: Range }[] = [];
 let preview: string | null = null;
+let flashed: string | null = null;
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
 let pillHoverHandler: ((id: string | null, pill: Element | null) => void) | null = null;
 let clickHandler: ((id: string, anchor: Element | null) => void) | null = null;
+let sentPillClickHandler: ((id: string) => void) | null = null;
 
 /** The comment id behind a composer pill, if the pill is one of ours. */
 function pillCommentId(pill: Element): string | null {
@@ -157,13 +162,14 @@ function rebuild() {
   const normal = [...resolved].filter(([id]) => id !== emphasized).map(([, r]) => r);
   const strong = emphasized ? resolved.get(emphasized) : undefined;
   const previewRange = preview ? findUniqueRange(preview) : null;
+  const flashRange = flashed ? findUniqueRange(flashed) : null;
   const next: { name: string; range: Range }[] = [];
   const set = (name: string, ranges: Range[]) => {
     for (const range of ranges) next.push({ name, range });
     return ranges.length ? CSS.highlights.set(name, new Highlight(...ranges)) : CSS.highlights.delete(name);
   };
   set(names.comment, normal);
-  set(names.active, [strong, previewRange].filter((r): r is Range => !!r));
+  set(names.active, [strong, previewRange, flashRange].filter((r): r is Range => !!r));
   set(names.pending, pending && pending.startContainer.isConnected ? [pending] : []);
   repaintRemoved(painted, next);
   painted = next;
@@ -231,15 +237,14 @@ export const highlights = {
       ::highlight(${names.pending}) {
         background-color: color-mix(in oklab, rgb(234 179 8) 24%, transparent);
       }
-      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] { cursor: default; }
+      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] { cursor: pointer; }
       html.inline-comments-hover [data-markdown-preview],
       html.inline-comments-hover [data-markdown-preview] * { cursor: pointer !important; }
-      [contenteditable="true"] [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] { cursor: pointer; }
     `;
     document.head.appendChild(style);
 
     const observer = new MutationObserver(() => {
-      if (comments.length || pending) queueRebuild();
+      if (comments.length || pending || flashed) queueRebuild();
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -274,6 +279,13 @@ export const highlights = {
         clickHandler?.(pillId, pill);
         return;
       }
+      const sentPill = (event.target as Element | null)?.closest?.("[data-prompt-mention-resource]");
+      const sentPillId = sentPill && !sentPill.closest('[contenteditable="true"]') ? pillCommentId(sentPill) : null;
+      if (sentPillId) {
+        event.preventDefault();
+        sentPillClickHandler?.(sentPillId);
+        return;
+      }
       if (resolved.size === 0) return;
       if (!window.getSelection()?.isCollapsed) return;
       const target = event.target as Element | null;
@@ -302,6 +314,8 @@ export const highlights = {
       document.removeEventListener("click", onClick);
       document.removeEventListener("pointerover", onOver);
       document.documentElement.classList.remove("inline-comments-hover");
+      clearTimeout(flashTimer);
+      flashed = null;
       if (names && supported()) for (const name of Object.values(names)) CSS.highlights.delete(name);
       style.remove();
       names = null;
@@ -341,6 +355,20 @@ export const highlights = {
     queueRebuild();
   },
 
+  /**
+   * Emphasizes a passage for a moment, such as after jumping to it. bb loads
+   * the message first if needed; the DOM observer paints it once it renders.
+   */
+  flash(quote: string) {
+    clearTimeout(flashTimer);
+    flashed = quote;
+    queueRebuild();
+    flashTimer = setTimeout(() => {
+      flashed = null;
+      queueRebuild();
+    }, FLASH_MS);
+  },
+
   onPillHover(handler: ((id: string | null, pill: Element | null) => void) | null) {
     pillHoverHandler = handler;
   },
@@ -351,6 +379,11 @@ export const highlights = {
 
   onClick(handler: ((id: string, anchor: Element | null) => void) | null) {
     clickHandler = handler;
+  },
+
+  /** A click on one of our pills in a sent message. */
+  onSentPillClick(handler: ((id: string) => void) | null) {
+    sentPillClickHandler = handler;
   },
 };
 

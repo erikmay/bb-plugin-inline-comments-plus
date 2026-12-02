@@ -74,6 +74,8 @@ export function CommentTooltip() {
 
   if (!hover || !comment || editing) return null;
   const body = comment.body.trim();
+  // A pill in a sent message jumps to the passage on click (see CommentOverlay).
+  const jumps = comment.messageSeq !== undefined && !hover.pill.closest('[contenteditable="true"]');
   return (
     <div
       ref={ref}
@@ -87,6 +89,7 @@ export function CommentTooltip() {
       <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-5">
         {body || <span className="text-muted-foreground">No comment</span>}
       </p>
+      {jumps && <p className="mt-1.5 text-xs leading-4 text-muted-foreground">Click to show the passage</p>}
     </div>
   );
 }
