@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-04
+
+- Marketplace keyword `cite`, so a search for it finds the plugin.
+
 ## 0.3.0 - 2026-12-04
 
 - The selection menu on agent replies shows only a round Cite button with a
