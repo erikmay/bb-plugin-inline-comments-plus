@@ -46,6 +46,7 @@
   "bbMarketplace": {
     "category": "thread-content",
     "screenshots": [
+      "./screenshots/cite-menu.png",
       "./screenshots/add-comment.png",
       "./screenshots/staged-comments.png",
       "./screenshots/comment-tooltip.png"

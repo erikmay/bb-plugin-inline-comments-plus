@@ -9,6 +9,8 @@ what you think of it. The passage becomes a pill in the composer and stays
 highlighted in the reply. Collect as many as you like, write your overall
 feedback, and send: the agent gets every quoted passage with your comment on it.
 
+![Selecting a passage shows a single Cite button with its key](screenshots/cite-menu.png)
+
 ## What you get
 
 - **One action on a selection:** selecting text in an agent reply shows only
@@ -64,10 +66,11 @@ sent no longer show their comment on hover.
 ## How it works
 
 **Cite** appears in the selection menu of an agent reply when that thread's
-composer is open. It opens a comment card next to the selection (at most
-20,000 characters of quote, 10,000 of comment). **Add** saves the comment on
-your bb server and inserts a pill, labelled with the start of the passage, at
-the end of the composer. Deleting the pill from the composer removes that
+composer is open; the plugin hides the menu's other actions there. It opens a
+comment card next to the selection (at most 20,000 characters of quote, 10,000
+of comment). **Save** (or Enter) inserts a pill, labelled with the start of the
+passage, at the end of the composer and saves the comment on your bb server.
+If saving fails, the pill is removed again. Deleting the pill from the composer removes that
 comment from the message.
 
 The pending comments are simply the pills in the thread's draft, so they
