@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 - 2026-12-04
+
+- The selection menu on agent replies shows only Cite, with its key `C`;
+  bb's Add to chat and Reply in side chat are hidden there.
+- A compact comment card: one line with a send button and key hints, and
+  Enter right away cites the passage without a comment.
+- Adding is instant: the pill goes in at once and pops into place, and the
+  comment is saved in the background.
+- Comment pills are yellow quote chips that match the passage's highlight;
+  hovering shows the passage and comment, clicking edits.
+- The edit card for a pill in the composer opens above it.
+- `scripts/sandbox.sh` runs a separate test bb for UI checks.
+
 ## 0.2.1 - 2026-12-04
 
 - README, marketplace overview and listing in the shared plugin schema.

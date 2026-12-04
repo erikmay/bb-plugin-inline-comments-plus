@@ -75,21 +75,24 @@ export function CommentTooltip() {
   if (!hover || !comment || editing) return null;
   const body = comment.body.trim();
   // A pill in a sent message jumps to the passage on click (see CommentOverlay).
-  const jumps = comment.messageSeq !== undefined && !hover.pill.closest('[contenteditable="true"]');
+  const inComposer = hover.pill.closest('[contenteditable="true"]') !== null;
+  const jumps = comment.messageSeq !== undefined && !inComposer;
   return (
     <div
       ref={ref}
       role="tooltip"
       style={style}
-      className="pointer-events-none fixed z-50 w-max max-w-[min(28rem,calc(100vw-1rem))] rounded-lg border border-border bg-popover px-3 py-2 text-popover-foreground shadow-lg"
+      className="pointer-events-none fixed z-50 w-max max-w-[min(24rem,calc(100vw-1rem))] rounded-xl border border-border bg-popover px-3 py-2.5 text-popover-foreground shadow-xl"
     >
-      <p className="line-clamp-3 break-words border-l-2 border-border pl-2 text-xs leading-4 text-muted-foreground">
+      <p className="line-clamp-3 break-words border-l-2 border-yellow-500 pl-2 text-xs leading-4 text-muted-foreground">
         {comment.quote}
       </p>
-      <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-5">
-        {body || <span className="text-muted-foreground">No comment</span>}
+      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5">
+        {body || <span className="text-muted-foreground">No comment, just the passage</span>}
       </p>
-      {jumps && <p className="mt-1.5 text-xs leading-4 text-muted-foreground">Click to show the passage</p>}
+      <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">
+        {jumps ? "Click to show the passage" : "Click to edit"}
+      </p>
     </div>
   );
 }

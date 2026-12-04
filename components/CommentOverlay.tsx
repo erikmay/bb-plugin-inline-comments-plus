@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   experimental_usePluginId,
   useBbNavigate,
@@ -12,14 +18,27 @@ import { toast } from "sonner";
 import type { Comment, rpcContract } from "../contract";
 import { editorStore, type EditorRequest } from "../lib/editor-store";
 import { highlights } from "../lib/highlights";
-import { attachComment, attachedCommentIds, detachComment } from "../lib/mentions";
+import {
+  attachComment,
+  attachedCommentIds,
+  detachComment,
+  popPill,
+} from "../lib/mentions";
 import { CommentCard } from "./CommentCard";
 import { CommentTooltip } from "./CommentTooltip";
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
 
-function threadComposer(composers: readonly PluginComposerApi[], threadId: string) {
-  return composers.find((c) => c.scope.kind === "thread" && c.scope.threadId === threadId) ?? null;
+function threadComposer(
+  composers: readonly PluginComposerApi[],
+  threadId: string,
+) {
+  return (
+    composers.find(
+      (c) => c.scope.kind === "thread" && c.scope.threadId === threadId,
+    ) ?? null
+  );
 }
 
 /**
@@ -31,8 +50,13 @@ export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
   const navigate = useBbNavigate();
   const pluginId = experimental_usePluginId();
   const composers = useComposers();
-  const request = useSyncExternalStore(editorStore.subscribe, editorStore.getSnapshot);
-  const [comments, setComments] = useState<ReadonlyMap<string, Comment>>(new Map());
+  const request = useSyncExternalStore(
+    editorStore.subscribe,
+    editorStore.getSnapshot,
+  );
+  const [comments, setComments] = useState<ReadonlyMap<string, Comment>>(
+    new Map(),
+  );
 
   const attachedIds = composers
     .filter((c) => c.scope.kind === "thread")
@@ -46,7 +70,8 @@ export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
       return;
     }
     rpc.call("comments_get", { ids }).then(
-      ({ comments: found }) => setComments(new Map(found.map((c) => [c.id, c]))),
+      ({ comments: found }) =>
+        setComments(new Map(found.map((c) => [c.id, c]))),
       () => {},
     );
   }, [rpc, idsKey]);
@@ -81,24 +106,36 @@ export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
   // A pill in a sent message jumps back to the passage it quotes.
   useEffect(() => {
     highlights.onSentPillClick((id) => {
-      rpc.call("comments_get", { ids: [id] }).then(({ comments: [comment] }) => {
-        if (comment?.messageSeq === undefined) return;
-        navigate.toThread(comment.threadId, { messageSeq: comment.messageSeq });
-        highlights.flash(comment.quote);
-      }, () => {});
+      rpc.call("comments_get", { ids: [id] }).then(
+        ({ comments: [comment] }) => {
+          if (comment?.messageSeq === undefined) return;
+          navigate.toThread(comment.threadId, {
+            messageSeq: comment.messageSeq,
+          });
+          highlights.flash(comment.quote);
+        },
+        () => {},
+      );
     });
     return () => highlights.onSentPillClick(null);
   }, [rpc, navigate]);
 
   let card = null;
   if (request?.mode === "create") {
-    card = <CreateCard key={request.quote + request.messageId} request={request} />;
+    card = (
+      <CreateCard key={request.quote + request.messageId} request={request} />
+    );
   } else if (request?.mode === "edit") {
     const comment = comments.get(request.commentId);
     const composer = threadComposer(composers, request.threadId);
     if (comment && composer) {
       card = (
-        <EditCard key={comment.id} comment={comment} composer={composer} anchorEl={request.anchor} />
+        <EditCard
+          key={comment.id}
+          comment={comment}
+          composer={composer}
+          anchorEl={request.anchor}
+        />
       );
     }
   }
@@ -110,15 +147,21 @@ export function CommentOverlay(_props: ExperimentalAppOverlayProps) {
   );
 }
 
-function CreateCard({ request }: { request: Extract<EditorRequest, { mode: "create" }> }) {
+function CreateCard({
+  request,
+}: {
+  request: Extract<EditorRequest, { mode: "create" }>;
+}) {
   const rpc = useRpc<typeof rpcContract>();
-  const [busy, setBusy] = useState(false);
+  const pluginId = experimental_usePluginId();
   const anchor = useMemo(() => {
     const range = request.range;
     return () => {
       if (!range?.startContainer.isConnected) return null;
       const rects = range.getClientRects();
-      return rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+      return rects.length
+        ? rects[rects.length - 1]
+        : range.getBoundingClientRect();
     };
   }, [request.range]);
 
@@ -133,11 +176,17 @@ function CreateCard({ request }: { request: Extract<EditorRequest, { mode: "crea
       quote={request.quote}
       initialBody=""
       anchor={anchor}
-      busy={busy}
+      busy={false}
       onCancel={() => editorStore.close()}
       onSubmit={(body) => {
+        // The pill goes in at once and the comment is saved behind it: adding
+        // feels instant, and a failed save takes the pill back out.
         const id = crypto.randomUUID();
-        setBusy(true);
+        if (request.range) highlights.pin(id, request.range);
+        attachComment(request.composer, id, request.quote);
+        editorStore.close();
+        request.composer.focus();
+        popPill(id);
         rpc
           .call("comment_save", {
             id,
@@ -147,15 +196,11 @@ function CreateCard({ request }: { request: Extract<EditorRequest, { mode: "crea
             quote: request.quote,
             body,
           })
-          .then(() => {
-            if (request.range) highlights.pin(id, request.range);
-            attachComment(request.composer, id, request.quote);
-            editorStore.close();
-            request.composer.focus();
-          })
           .catch((error: unknown) => {
-            setBusy(false);
-            toast.error("Could not add the comment", { description: message(error) });
+            detachComment(request.composer, pluginId, id);
+            toast.error("Could not add the comment", {
+              description: message(error),
+            });
           });
       }}
     />
@@ -193,6 +238,7 @@ function EditCard({
       quote={comment.quote}
       initialBody={comment.body}
       anchor={anchor}
+      preferAbove={anchorEl?.closest('[contenteditable="true"]') != null}
       busy={busy}
       onCancel={() => editorStore.close()}
       onDelete={() => {
@@ -207,7 +253,9 @@ function EditCard({
           .then(() => editorStore.close())
           .catch((error: unknown) => {
             setBusy(false);
-            toast.error("Could not save the comment", { description: message(error) });
+            toast.error("Could not save the comment", {
+              description: message(error),
+            });
           });
       }}
     />

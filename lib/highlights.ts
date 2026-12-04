@@ -237,7 +237,21 @@ export const highlights = {
       ::highlight(${names.pending}) {
         background-color: color-mix(in oklab, rgb(234 179 8) 24%, transparent);
       }
-      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] { cursor: pointer; }
+      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] {
+        cursor: pointer;
+        border: 0 !important;
+        border-left: 3px solid rgb(234 179 8) !important;
+        border-radius: 4px !important;
+        background-image: none !important;
+        background-color: color-mix(in oklab, rgb(234 179 8) 13%, transparent) !important;
+        color: var(--foreground) !important;
+        padding: 2px 8px 2px 6px !important;
+        transition: background-color 120ms ease;
+      }
+      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:']:hover {
+        background-color: color-mix(in oklab, rgb(234 179 8) 26%, transparent) !important;
+      }
+      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] > svg { display: none; }
       html.inline-comments-hover [data-markdown-preview],
       html.inline-comments-hover [data-markdown-preview] * { cursor: pointer !important; }
     `;

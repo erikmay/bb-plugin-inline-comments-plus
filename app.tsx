@@ -10,6 +10,7 @@ import { CommentOverlay } from "./components/CommentOverlay";
 import { editorStore } from "./lib/editor-store";
 import { captureSelection, highlights } from "./lib/highlights";
 import { CITE_LABEL, mountCitationShortcut } from "./lib/cite-selection";
+import { mountSelectionMenu } from "./lib/selection-menu";
 import { mountTouchMenuDock } from "./lib/touch-menu-dock";
 
 const MAX_QUOTE = 20000;
@@ -22,6 +23,10 @@ export default definePluginApp((app) => {
   app.contentScripts.register({
     id: "cite-selection-shortcut",
     mount: () => mountCitationShortcut(),
+  });
+  app.contentScripts.register({
+    id: "selection-menu",
+    mount: () => mountSelectionMenu(),
   });
   app.contentScripts.register({
     id: "touch-menu-dock",
