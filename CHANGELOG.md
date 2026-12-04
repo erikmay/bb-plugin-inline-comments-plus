@@ -1,0 +1,39 @@
+# Changelog
+
+## 0.2.1 - 2026-12-04
+
+- README, marketplace overview and listing in the shared plugin schema.
+- New light-mode screenshots; the mobile and jump-to-passage screenshots are
+  gone.
+- This changelog.
+
+## 0.2.0 - 2026-12-02
+
+- Renamed to Inline Comments Plus with the plugin ID `inline-comments-plus`
+  and its own repository.
+- bb 0.51 and Plugin SDK 0.6.216.
+- **Cite** only in the selection menu of agent replies; a pill in a sent
+  message jumps back to the passage it quotes.
+- Comment pills are matched by the ID the plugin runs under.
+
+## 0.1.4 - 2026-11-25
+
+- `c` cites the selected passage from the keyboard.
+
+## 0.1.3 - 2026-11-05
+
+- On touch devices the selection menu docks above the composer, clear of the
+  iOS callout.
+
+## 0.1.2 - 2026-10-21
+
+- The server SDK stays out of the frontend bundle.
+
+## 0.1.1 - 2026-10-20
+
+- Comment text stays clear of the microphone button.
+
+## 0.1.0 - 2026-10-19
+
+- First version (Boros Máté): quote passages with comments, voice input,
+  phone sheet.
