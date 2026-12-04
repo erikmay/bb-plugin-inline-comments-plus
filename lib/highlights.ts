@@ -1,4 +1,7 @@
+import { PENCIL_MASK, QUOTE_MASK, maskIcon } from "./icons";
 import { MENTION_PROVIDER } from "./mention-provider";
+
+const PILL = `[data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:']`;
 
 // Paints attached comments onto assistant text with the CSS Custom Highlight
 // API and makes them clickable. Highlights are not elements, so clicks and
@@ -237,21 +240,24 @@ export const highlights = {
       ::highlight(${names.pending}) {
         background-color: color-mix(in oklab, rgb(234 179 8) 24%, transparent);
       }
-      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] {
+      ${PILL} {
         cursor: pointer;
+        align-items: center !important;
+        gap: 5px !important;
         border: 0 !important;
-        border-left: 3px solid rgb(234 179 8) !important;
         border-radius: 4px !important;
-        background-image: none !important;
-        background-color: color-mix(in oklab, rgb(234 179 8) 13%, transparent) !important;
-        color: var(--foreground) !important;
-        padding: 2px 8px 2px 6px !important;
+        background: none !important;
+        padding: 0 2px !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
+        color: rgb(37 99 235) !important;
         transition: background-color 120ms ease;
       }
-      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:']:hover {
-        background-color: color-mix(in oklab, rgb(234 179 8) 26%, transparent) !important;
-      }
-      [data-prompt-mention-resource*='"itemId":"${MENTION_PROVIDER}:'] > svg { display: none; }
+      .dark ${PILL} { color: rgb(165 196 250) !important; }
+      ${PILL}:hover { background-color: color-mix(in oklab, currentColor 12%, transparent) !important; }
+      ${PILL} > svg { display: none; }
+      ${PILL}::before { ${maskIcon(QUOTE_MASK, 14)} }
+      [contenteditable="true"] ${PILL}::after { ${maskIcon(PENCIL_MASK, 13)} margin-left: 3px; opacity: 0.85; }
       html.inline-comments-hover [data-markdown-preview],
       html.inline-comments-hover [data-markdown-preview] * { cursor: pointer !important; }
     `;

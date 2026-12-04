@@ -1,4 +1,5 @@
 import { CITE_LABEL } from "./cite-selection";
+import { QUOTE_MASK, maskIcon } from "./icons";
 
 // bb's selection menu on agent replies also offers Add to chat and every other
 // plugin's selection action. Where Cite is offered, the menu keeps only Cite,
@@ -12,12 +13,20 @@ const CITE = "data-inline-comments-cite";
 const STYLE = `
   [${HIDDEN}] { display: none !important; }
   [${CITE}] > span[aria-hidden="true"] { display: none !important; }
+  ${MENU_SELECTOR}:has([${CITE}]) {
+    border-radius: 9999px !important;
+    padding: 2px !important;
+  }
   [${CITE}] button {
+    align-items: center;
     gap: 6px;
-    padding: 3px 4px 3px 7px;
+    border-radius: 9999px;
+    padding: 4px 6px 4px 10px;
+    font-size: 13px;
     font-weight: 500;
   }
-  [${CITE}] button svg { color: rgb(234 179 8); }
+  [${CITE}] button > svg { display: none; }
+  [${CITE}] button::before { ${maskIcon(QUOTE_MASK, 14)} }
   @media not (pointer: coarse) {
     [${CITE}] button::after {
       content: "C";
@@ -31,6 +40,9 @@ const STYLE = `
       color: var(--muted-foreground);
       font: 500 10px/1 ui-sans-serif, system-ui, sans-serif;
     }
+  }
+  @media (pointer: coarse) {
+    [${CITE}] button { padding-right: 12px; }
   }
 `;
 

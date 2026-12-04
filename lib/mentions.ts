@@ -20,7 +20,7 @@ export function attachedCommentIds(composer: PluginComposerApi, pluginId: string
 
 export function pillLabel(quote: string): string {
   const flat = quote.replace(/\s+/gu, " ").trim();
-  return flat.length > 32 ? `“${flat.slice(0, 30).trimEnd()}…”` : `“${flat}”`;
+  return flat.length > 28 ? `${flat.slice(0, 26).trimEnd()}…` : flat;
 }
 
 export function attachComment(composer: PluginComposerApi, id: string, quote: string) {
@@ -56,9 +56,9 @@ export function popPill(id: string) {
       for (const pill of document.querySelectorAll(selector)) {
         pill.animate(
           [
-            { transform: "scale(0.5)", opacity: 0, boxShadow: "0 0 0 0 rgb(234 179 8 / 0.6)" },
+            { transform: "scale(0.5)", opacity: 0, boxShadow: "0 0 0 0 rgb(96 165 250 / 0.6)" },
             { transform: "scale(1.1)", opacity: 1, offset: 0.55 },
-            { transform: "scale(1)", boxShadow: "0 0 0 8px rgb(234 179 8 / 0)" },
+            { transform: "scale(1)", boxShadow: "0 0 0 8px rgb(96 165 250 / 0)" },
           ],
           { duration: 460, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)" },
         );

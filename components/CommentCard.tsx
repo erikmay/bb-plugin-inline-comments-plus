@@ -5,7 +5,6 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { experimental_VoiceInputTextarea as VoiceInputTextarea } from "@get-bb/plugin-sdk/app";
 import { Icon } from "@/components/ui/icon";
 import { useIsCompactViewport } from "@/components/ui/hooks/use-compact-viewport";
 import { usePointerCoarse } from "@/components/ui/hooks/use-pointer-coarse";
@@ -139,13 +138,12 @@ export function CommentCard({
   const sheet = useIsCompactViewport();
   const touch = usePointerCoarse();
   const [body, setBody] = useState(initialBody);
-  const [recording, setRecording] = useState(false);
   const { ref, style } = useAnchoredPosition(anchor, !sheet, preferAbove);
   const keyboardInset = useKeyboardInset(sheet);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dirty = body !== initialBody;
   const holdOpenRef = useRef(false);
-  holdOpenRef.current = dirty || recording;
+  holdOpenRef.current = dirty;
   const cancelRef = useRef(onCancel);
   cancelRef.current = onCancel;
 
@@ -206,7 +204,7 @@ export function CommentCard({
       document.removeEventListener("pointerdown", onPointerDown, true);
   }, [ref]);
 
-  const canSubmit = !busy && !recording && (mode === "create" || dirty);
+  const canSubmit = !busy && (mode === "create" || dirty);
   const submit = () => {
     if (canSubmit) onSubmit(body.trim());
   };
@@ -216,8 +214,6 @@ export function CommentCard({
     paddingBottom: keyboardInset ? undefined : "env(safe-area-inset-bottom)",
   };
 
-  const kbd =
-    "inline-grid h-4 min-w-4 place-items-center rounded border border-border px-1 font-sans text-[10px] leading-none";
   const card = (
     <div
       ref={ref}
@@ -232,7 +228,7 @@ export function CommentCard({
           : "w-[min(26rem,calc(100vw-1rem))] rounded-xl",
       )}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !recording) {
+        if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
           onCancel();
@@ -240,109 +236,75 @@ export function CommentCard({
       }}
     >
       {sheet && (
-        <p className="mx-3 mt-3 line-clamp-2 break-words border-l-2 border-yellow-500 pl-2 text-sm leading-5 text-muted-foreground">
+        <p className="mx-3 mt-3 line-clamp-2 break-words border-l-2 border-border pl-2 text-sm leading-5 text-muted-foreground">
           {quote}
         </p>
       )}
-      <div className="flex items-end gap-1 py-1.5 pr-1.5">
-        <div className="relative min-w-0 flex-1">
-          <VoiceInputTextarea
-            ref={textareaRef}
-            aria-label="Comment"
-            rows={sheet ? 2 : 1}
-            maxLength={10000}
-            value={body}
-            disabled={busy}
-            placeholder={
-              mode === "create"
-                ? "Add a comment, or just press Enter"
-                : "Comment"
+      <div
+        className={cn(
+          "flex items-end gap-1.5 pr-1.5",
+          sheet ? "py-2" : "py-1.5",
+        )}
+      >
+        <textarea
+          ref={textareaRef}
+          aria-label="Comment"
+          rows={1}
+          maxLength={10000}
+          value={body}
+          disabled={busy}
+          placeholder="Add a comment (optional)"
+          // 16px on phones keeps iOS from zooming in when the field is focused.
+          className={cn(
+            "block min-w-0 flex-1 resize-none bg-transparent py-1 pl-3 text-foreground outline-none placeholder:text-muted-foreground",
+            sheet ? "text-base leading-6" : "text-sm leading-5",
+          )}
+          onChange={(event) => setBody(event.target.value)}
+          onKeyDown={(event) => {
+            // On touch keyboards Return adds a line; Save submits.
+            if (
+              touch ||
+              event.key !== "Enter" ||
+              event.shiftKey ||
+              event.nativeEvent.isComposing
+            ) {
+              return;
             }
-            // 16px on phones keeps iOS from zooming in when the field is focused.
-            // Our padding outranks the room bb reserves for its voice controls, so
-            // keep the microphone clear here: on the right while idle, and a row
-            // below the text while the recording controls span the field.
+            event.preventDefault();
+            submit();
+          }}
+        />
+        {onDelete && (
+          <button
+            type="button"
+            aria-label="Delete comment"
+            title="Delete comment"
+            disabled={busy}
+            onClick={onDelete}
             className={cn(
-              "block w-full resize-none bg-transparent pl-3 text-foreground outline-none placeholder:text-muted-foreground",
-              sheet ? "pt-1.5 text-base leading-6" : "pt-1 text-sm leading-5",
-              touch ? "pr-10" : "pr-8",
-              recording && (touch ? "pb-14" : "pb-12"),
+              "grid shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-recessed hover:text-destructive disabled:opacity-40",
+              touch ? "size-9" : "size-7",
             )}
-            // bb's voice field reserves a row for its recording controls below
-            // the text; while idle the microphone fits on the right instead.
-            style={recording ? undefined : { paddingBottom: sheet ? 6 : 4 }}
-            onValueChange={setBody}
-            onVoiceInputActiveChange={setRecording}
-            onKeyDown={(event) => {
-              // On touch keyboards Return adds a line; the send button submits.
-              if (
-                touch ||
-                event.key !== "Enter" ||
-                event.shiftKey ||
-                event.nativeEvent.isComposing
-              ) {
-                return;
-              }
-              event.preventDefault();
-              submit();
-            }}
-          />
-        </div>
+          >
+            <Icon
+              name="Trash2"
+              className={touch ? "size-4" : "size-3.5"}
+              aria-hidden
+            />
+          </button>
+        )}
         <button
           type="button"
-          aria-label={mode === "create" ? "Add comment" : "Save comment"}
-          title={mode === "create" ? "Add (Enter)" : "Save (Enter)"}
           disabled={!canSubmit}
           onClick={submit}
           className={cn(
-            "grid shrink-0 place-items-center rounded-full bg-foreground text-background transition-[transform,opacity] duration-100 active:scale-90 disabled:opacity-25",
-            touch ? "size-9" : "size-7",
+            "shrink-0 rounded-full bg-foreground font-medium text-background dark:bg-white dark:text-black transition-[transform,opacity] duration-100 active:scale-95 disabled:opacity-40",
+            touch ? "h-9 px-4 text-sm" : "h-7 px-3 text-xs",
           )}
         >
-          <Icon
-            name="ArrowUp"
-            className={touch ? "size-5" : "size-4"}
-            aria-hidden
-          />
+          Save
         </button>
       </div>
-      {(onDelete || !touch) && (
-        <div
-          className={cn(
-            "flex items-center justify-between gap-2 border-t border-border/60 text-[11px] leading-4 text-muted-foreground",
-            sheet ? "px-2 py-1.5" : "px-1.5 py-1",
-          )}
-        >
-          {onDelete ? (
-            <button
-              type="button"
-              disabled={busy || recording}
-              onClick={onDelete}
-              className={cn(
-                "inline-flex items-center gap-1 rounded px-1.5 transition-colors hover:text-destructive disabled:opacity-40",
-                touch ? "h-9 text-sm" : "h-5",
-              )}
-            >
-              <Icon
-                name="Trash2"
-                className={touch ? "size-4" : "size-3"}
-                aria-hidden
-              />
-              Delete
-            </button>
-          ) : (
-            <span />
-          )}
-          {!touch && (
-            <span className="flex items-center gap-1.5 pr-1">
-              <kbd className={kbd}>↵</kbd>
-              {mode === "create" ? "add" : "save"}
-              <kbd className={cn(kbd, "ml-1.5")}>esc</kbd>
-              cancel
-            </span>
-          )}
-        </div>
-      )}
     </div>
   );
 

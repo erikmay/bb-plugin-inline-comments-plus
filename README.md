@@ -12,15 +12,15 @@ feedback, and send: the agent gets every quoted passage with your comment on it.
 ## What you get
 
 - **One action on a selection:** selecting text in an agent reply shows only
-  **Cite**, with its key `C`. bb's **Add to chat** and other plugins'
+  **Cite**, with a quote mark and its key `C`. bb's **Add to chat** and other plugins'
   selection actions are hidden there, so a selection has one next step.
-- **A quick comment card beside the passage:** type or dictate an optional
-  comment and press Enter, or press Enter right away to cite the passage
-  alone. Shift+Enter starts a new line, Escape cancels. The pill appears at
-  once; the comment is saved in the background.
-- **Staged comments:** each passage is a quote chip in the composer, marked in
-  the same yellow as its highlight in the transcript, until you send. Click
-  either to edit or delete the comment.
+- **A quick comment card beside the passage:** type an optional comment and
+  press Enter or Save, or press Enter right away to cite the passage alone.
+  Shift+Enter starts a new line, Escape cancels. The comment appears in the
+  composer at once and is saved in the background.
+- **Staged comments:** each passage shows in the composer as blue quoted text
+  with a pencil, and stays highlighted in the transcript until you send.
+  Click either to edit or delete the comment.
 - **Comment on hover:** hover a pill, in the composer or in a sent message, to
   read its passage and comment.
 - **Jump back:** click a pill in a sent message to scroll to the passage it
