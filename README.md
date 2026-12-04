@@ -33,8 +33,7 @@ feedback, and send: the agent gets every quoted passage with your comment on it.
 ## Requirements
 
 - bb ≥ 0.51 (Plugin SDK ≥ 0.6.216).
-- No external service or account. Dictation uses bb's own voice input, when
-  that is set up.
+- No external service or account.
 
 ## Install
 

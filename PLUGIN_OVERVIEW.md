@@ -14,4 +14,4 @@ When you send, the agent receives each quoted passage with your comment as conte
 ## Requirements
 
 - bb 0.51 or later.
-- No account or external service. Dictation uses bb's own voice input when it is set up.
+- No account or external service.
